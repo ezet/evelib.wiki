@@ -1,0 +1,1 @@
+Some modules support local cache, as indicated in the list of supported modules. You can change the CacheLevel property on a RequestHandler object to set the cache behavior. You can replace the Cache instances with your own implementation or new EveLibCache instances with different settings if you need to eg. change the cache path.

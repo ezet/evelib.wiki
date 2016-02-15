@@ -1,4 +1,3 @@
-# EveXml
 This library exposes all of CCPs XML API calls through an easy to use API, using common .NET and C# conventions. It uses a structure similar to how the API URIs are structured. See [APIv2] (http://wiki.eve-id.net/APIv2_Page_Index) for a reference. The basic structure is as follows:
 * `CharacterKey`, `CorporationKey` and `ApiKey` exposes requests prefixed with /account/.
 * `Character` exposes all requests prefixed with /char/.

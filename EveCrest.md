@@ -1,4 +1,4 @@
-EveCrest supports both public and authenticated CREST. Authenticated mode provides much better performance due to a greater number of concurrent requests.
+EveCrest supports both public and authenticated CREST.
 
 To use public mode, simply create a new EveCrest object:
 

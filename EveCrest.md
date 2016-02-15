@@ -1,0 +1,90 @@
+# EveCrest
+-
+EveCrest supports both public and authenticated CREST. Authenticated mode provides much better performance due to a greater number of concurrent requests.
+
+To use public mode, simply create a new EveCrest object:
+
+    EveCrest crest = new EveCrest();
+
+To use authenticated mode, use one of the two parameterized constructors:
+
+    EveCrest crest = new EveCrest(accessToken);
+    EveCrest crest = new EveCrest(refreshToken, encodedKey);
+    
+You can not change mode after creating the object. For authenticated mode, you can change the tokens and keys after creation if needed. Instances created with a refresh token have EnableAutomaticTokenRefresh enabled by default. 
+
+To request data, you will usually start by requesting the CREST root, and navigating using Query() from there:
+
+    var alliances = crest.GetRoot().Query(r => r.Alliances).
+
+#### Query() and Load()
+Query and Load lets you obtain data the way CREST is meant to be used, with no statically typed URIs.
+Every object returned by `EveCrest` has a Query() method, which can be used to query additional resources, which can then also be queried.
+`EveCrest` also has a Load() method, which is used by Query() internally, and can be used the same way.
+Both methods access a link to a resource, or a collection of links, and will immediately request the data from CREST. By utilizing these methods you can navigate CREST from the root, by following the links to other resources. This is the preferred way to use CREST, since it will always remain in sync with the API design.
+
+    // setup
+    var crest = new EveCrest(refreshToken, encodedKey);
+    // get root object
+    var root = crest.GetRoot();
+    var regions = root.Query(r => r.Regions);
+    // or: var regions = crest.Load(root.Regions);
+    var regionData = regions.Query(regions => regions.Where(region => region.Id == 1));
+    
+You can also chain it:
+
+    var regionData = crest.GetRoot().Query(root => root.Regions).Query(regions => regions.Items); // gets all data for all regions
+    
+Or async:
+
+    var regionData = await (await (await crest.GetRootAsync()).QueryAsync(r => r.Regions)).QueryAsync(regions => regions.Take(5));
+    
+#### Loading Images
+To load images linked from CREST, pass the `ImageHref` object to `LoadImage` available on the `EveCrest` object, similar to how you can pass a regular `Href` to `Load`.
+
+    var crest = new EveCrest();
+    byte[] imageData = crest.LoadImage(someImageHref);
+
+    
+#### Explicit Collection Paging
+All ResourceCollections results can be paginated, and have the properties `PageCount` and `TotalCount`.
+Here's an example adding all MarketTypes to a list:
+
+    var types = root.Query(r => r.MarketTypes);
+    var list = types.Items.ToList();
+    while (types.Next != null)  {
+        types = types.Query(t => t.Next);
+        list.AddRange(types.Items);
+    }
+    // do work with list
+
+You can also use the built in function `AllItems`, available on collection resources.
+
+    var types = root.Query(r => r.MarketTypes);
+    var list = types.AllItems();
+
+
+##### Automatic Collection Paging on Query
+Automatic Paging is enabled by default, and can be set through the EnableAutomaticPaging property.
+This will automatically perform additional requests for data when using any Query method to query resources, if the resource you are performing a query on has multiple pages.
+Examples:
+
+    EveCrest crest = new EveCrest(accessToken);
+    var itemGroups = crest.GetRoot().Query(r => r.ItemGroups);
+    var group = itemGroups.Query(r => r.Single(a => a.Id == 123));
+    var groups = itemGroups.Query(r => r.Where(a => a.Id > 123));
+    
+#### Authenticated Crest
+To use authenticated CREST, you need to obtain either an Access Token or a Refresh Token and Encrypted Key. `EveCrest` can not acquire these tokens, and you will have to use `EveAuth` or some other external method. To learn more about acquiring these tokens, visit https://developers.eveonline.com/resource/single-sign-on. 
+If you want to utilize a refresh token you also need to provide the associated Base64 encrypted key.
+You can provide these through their respective properties on the `EveCrest` object.
+To enable authenticated mode, set Mode to Authenticated. If you have set a RefreshToken and EncryptedKey, you can enable automatic token refreshes by setting EnableAutomaticTokenRefresh to true.
+
+#### Advanced settings
+There are some more advanced settings available through the RequestHandler instance on your EveCrest object. You can change things such as the serializer, number of concurrent requests, and whether to throw an exception for deprecated or unknown resoruces.
+
+#### Exceptions
+All calls to the CREST API can throw `EveCrestException`, which inherits from `EveLibWebException`.  This additionaly exposes `Message`, `Key`, `ExceptionType` and `RefId` as returned by the API.
+If using automatic token refresh, or refreshing it manually, `EveCrest` can throw a `EveAuthException`.
+When requesting a resource that is live but not implemented yet, it will throw a `ResourceNotSupportedException`. If this happens, please notify a developer. If requesting a resource that isn't public yet, you will get a regular `EveCrestException`.
+If you set RequestHandler.ThrowOnDeprecated to true, you will get a `DeprecatedResourceException` when requesting a resource that has been marked by CCP as deprecated. This is mostly used for development.

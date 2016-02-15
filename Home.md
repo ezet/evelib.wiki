@@ -66,12 +66,6 @@ To add the Default listener to EveLibs `TraceSource`, add this to your applicati
 This adds the Default listener, which usually outputs to the VS output window.
 For more information on using `TraceSource`, visit http://msdn.microsoft.com/en-us/library/ms228993(v=vs.110).aspx
 
-### Caching
-Some modules support local cache, as indicated in the list of supported modules. You can change the CacheLevel property on a RequestHandler object to set the cache behavior. You can replace the Cache instances with your own implementation or new EveLibCache instances with different settings if you need to eg. change the cache path.
-
-### Async/Await
-All methods that access an API provide both a synchronous and an asynchronous. Asynchronous methods are post-fixed with `Async`. Some classes provide lazily loaded properties, which are loaded synchronously by default. To load such properties asynchronously, call `InitAsync()` on the respective objects, before accessing it's properties. All such properties are documented as such in it's comments.
-
 ## EveCentral API
 https://eve-central.com/home/develop.html
 The EveCentral class provides access to the EveCentral API.

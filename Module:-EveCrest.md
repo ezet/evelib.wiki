@@ -86,3 +86,26 @@ All calls to the CREST API can throw `EveCrestException`, which inherits from `E
 If using automatic token refresh, or refreshing it manually, `EveCrest` can throw a `EveAuthException`.
 When requesting a resource that is live but not implemented yet, it will throw a `ResourceNotSupportedException`. If this happens, please notify a developer. If requesting a resource that isn't public yet, you will get a regular `EveCrestException`.
 If you set RequestHandler.ThrowOnDeprecated to true, you will get a `DeprecatedResourceException` when requesting a resource that has been marked by CCP as deprecated. This is mostly used for development.
+
+
+#### POST, PUT and DELETE
+#### POST
+POST requests can be used to save new entities to CREST. In most cases, POST requests should be initiated by getting a new object through the Character resource.
+`var character = crest.GetRoot().Query(r -> r.Decode).Query(r -> r.Character)`
+
+All resources that support POST exposes a `Create()` method, which returns an object initialized for the specific resource.
+`var contact = character.Contacts.Create()`
+
+TODO: Finish this!
+
+
+#### OPTIONS and HEAD
+OPTIONS and HEAD requests follow the same pattern as regular requests, and can be performed in two ways.
+Either by passing a href to an evecrest instance:
+`var options = crest.QueryOptions(crest.GetRoot().Alliances)`
+or by calling QueryOptions on an already loaded resource:
+`var options = crest.GetRoot().Query(r -> r.Alliances).QueryOptions()`
+
+Notice how the first example accomplishes the task with fewer requests, because the second example needs to query the AllianceCollection resource in addition to the root.
+
+HEAD acts in a similar way, except the method is named QueryHead().

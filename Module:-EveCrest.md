@@ -87,17 +87,53 @@ If using automatic token refresh, or refreshing it manually, `EveCrest` can thro
 When requesting a resource that is live but not implemented yet, it will throw a `ResourceNotSupportedException`. If this happens, please notify a developer. If requesting a resource that isn't public yet, you will get a regular `EveCrestException`.
 If you set RequestHandler.ThrowOnDeprecated to true, you will get a `DeprecatedResourceException` when requesting a resource that has been marked by CCP as deprecated. This is mostly used for development.
 
+### Writable Resources
+POST requests can be used to save new entities to CREST. In most cases, these requests should be initiated by getting a object through the Character resource. 
 
-#### POST, PUT and DELETE
-#### POST
-POST requests can be used to save new entities to CREST. In most cases, POST requests should be initiated by getting a new object through the Character resource.
-`var character = crest.GetRoot().Query(r -> r.Decode).Query(r -> r.Character)`
+`var character = crest.GetRoot().Query(r => r.Decode).Query(r => r.Character);`
 
-All resources that support POST exposes a `Create()` method, which returns an object initialized for the specific resource.
-`var contact = character.Contacts.Create()`
+It is possible to create writable objects using the new operator, but then you will have to set the resource URI manually. It is also possible to use the crest.Post(), crest.Put() and crest.Delete() methods as alternatives to the below.
 
-TODO: Finish this!
+##### POST
+All resources that support POST expose a `Create()` method, which returns an object initialized for the specific resource.
 
+`var contact = character.Contacts.Create();`
+
+Proceed by setting the relevant properties and saving:
+```
+contact.Contact.Href = "https://crest-tq.eveonline.com/characters/157924121/";
+contact.Watched = false;
+contact.Standing = 5;
+contact.Save();
+```
+##### PUT
+PUT requests should generally be made on objects retrieved through CREST.
+```
+var contact = character.Query(r => r.Contacts).Items.Single(r => r.Contact.Id == 157924121);
+contact.Standing = 10;
+contact.Save();
+```
+
+
+##### DELETE
+```
+var contact = character.Query(r => r.Contacts).Items.Single(r => r.Contact.Id == 157924121);
+contact.Delete();
+```
+
+#### Edititing fits
+If you wish to save an entity as a new entity, set
+
+`contact.SaveAsNew = true;`
+
+before calling save. This can be used to 'edit' fits, despite not supporting PUT requests:
+```
+var fit = character.Query(r => r.Fittings).Items.Single(r => r.Fitting.Name == "myfit");
+fit.Delete();
+fit.Name = "a better fit";
+fit.SaveAsNew = true;
+fit.Save();
+```
 
 #### OPTIONS and HEAD
 OPTIONS and HEAD requests follow the same pattern as regular requests, and can be performed in two ways.

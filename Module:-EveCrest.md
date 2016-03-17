@@ -136,12 +136,9 @@ fit.Save();
 ```
 
 #### OPTIONS and HEAD
-OPTIONS and HEAD requests follow the same pattern as regular requests, and can be performed in two ways.
-Either by passing a href to an evecrest instance:
-`var options = crest.QueryOptions(crest.GetRoot().Alliances)`
-or by calling QueryOptions on an already loaded resource:
-`var options = crest.GetRoot().Query(r -> r.Alliances).QueryOptions()`
-
-Notice how the first example accomplishes the task with fewer requests, because the second example needs to query the AllianceCollection resource in addition to the root.
-
-HEAD acts in a similar way, except the method is named QueryHead().
+OPTIONS and HEAD requests can be made by calling the respective methods on an EveCrest object, passing in a `ICrestResource`, `ILinkable<>` or `Href<>`.
+```
+var rootOptions = crest.QueryOptions(crest.GetRoot());
+var allianceOptions = crest.QueryOptions(crest.GetRoot().Alliances);
+var head = crest.QueryHead(crest.GetRoot().Incursions);
+```

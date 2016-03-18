@@ -1,3 +1,5 @@
+For more examples, please check https://github.com/ezet/evelib/blob/master/EveLib.Tests/EveCrest_Authed_Tests.cs
+
 EveCrest supports both public and authenticated CREST.
 
 To use public mode, simply create a new EveCrest object:
@@ -17,8 +19,8 @@ To request data, you will usually start by requesting the CREST root, and naviga
 
 #### Query() and Load()
 Query and Load lets you obtain data the way CREST is meant to be used, with no statically typed URIs.
-Every object returned by `EveCrest` has a Query() method, which can be used to query additional resources, which can then also be queried.
-`EveCrest` also has a Load() method, which is used by Query() internally, and can be used the same way.
+Most objects returned by `EveCrest` has a Query() method, which can be used to query additional resources.
+`EveCrest` also has a Load() method, which is used internally by Query(), and can be used the same way.
 Both methods access a link to a resource, or a collection of links, and will immediately request the data from CREST. By utilizing these methods you can navigate CREST from the root, by following the links to other resources. This is the preferred way to use CREST, since it will always remain in sync with the API design.
 
     // setup
@@ -88,14 +90,17 @@ When requesting a resource that is live but not implemented yet, it will throw a
 If you set RequestHandler.ThrowOnDeprecated to true, you will get a `DeprecatedResourceException` when requesting a resource that has been marked by CCP as deprecated. This is mostly used for development.
 
 ### Writable Resources
-POST requests can be used to save new entities to CREST. In most cases, these requests should be initiated by getting a object through the Character resource. 
+POST requests can be used to save new entities to CREST. In most cases, these requests should be initiated by getting a object through the Character resource.
 
 `var character = crest.GetRoot().Query(r => r.Decode).Query(r => r.Character);`
 
-It is possible to create writable objects using the new operator, but then you will have to set the resource URI manually. It is also possible to use the crest.Post(), crest.Put() and crest.Delete() methods as alternatives to the below.
+This is the basis for the following examples.
+
+It is possible to create writable objects using the new operator, but then you will have to set the `Href` and/or `PostUri` properties manually. 
+The recommended method of writing to CREST is to use the `Save()` and `Delete()` methods available on the `IEditableEntity` objects. An alternative method is to use the `EveCrest.SaveEntity()`, `EveCrest.AddEntity()`, `EveCrest.UpdateEntity()` and `EveCrest.DeleteEntity()` methods directly. `Save()` attempts to use internal logic to determine whether to use `AddEntity()` or `UpdateEntity()`. You can force a request to be sent as a POST request by using `.Save(true);` or by using `EveCrest.AddEntity()`;
 
 ##### POST
-All resources that support POST expose a `Create()` method, which returns an object initialized for the specific resource.
+All resources that support POST requests expose a `Create()` method, which returns an object initialized for the specific resource.
 
 `var contact = character.Contacts.Create();`
 
@@ -106,6 +111,7 @@ contact.Watched = false;
 contact.Standing = 5;
 contact.Save();
 ```
+
 ##### PUT
 PUT requests should generally be made on objects retrieved through CREST.
 ```
@@ -115,23 +121,19 @@ contact.Save();
 ```
 
 
+
 ##### DELETE
 ```
 var contact = character.Query(r => r.Contacts).Items.Single(r => r.Contact.Id == 157924121);
 contact.Delete();
 ```
 
-#### Edititing fits
-If you wish to save an entity as a new entity, set
-
-`contact.SaveAsNew = true;`
-
-before calling save. This can be used to 'edit' fits, despite not supporting PUT requests:
+#### Editing fits
+The fits resource does not support editing existing fits. A simple workaround is to delete the fit before saving it, which causes `Save()` to perform a POST request instead of PUT.
 ```
 var fit = character.Query(r => r.Fittings).Items.Single(r => r.Fitting.Name == "myfit");
 fit.Delete();
 fit.Name = "a better fit";
-fit.SaveAsNew = true;
 fit.Save();
 ```
 

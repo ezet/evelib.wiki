@@ -45,6 +45,23 @@ To load images linked from CREST, pass the `ImageHref` object to `LoadImage` ava
     var crest = new EveCrest();
     byte[] imageData = crest.LoadImage(someImageHref);
 
+#### Query Parameters
+Some endpoints, such as Market Orders, require additional parameters. Query parameters can be passed as statically typed parameter name/value pair, or by passing a resource link. Passing resource links should be preferred.
+
+Using resource links, the parameter name is resolved automatically:
+```
+// get the item
+var item = _crest.GetRoot().Query(r => r.ItemTypes).Query(r => r.First());
+// get the orders, passing our item to the final Query()
+var order = _crest.GetRoot().Query(r => r.Regions).Query(r => r.Items.First()).Query(r => r.MarketOrders, item);
+```
+
+Using a statically typed parameter name and value pair, note that you need to specify the parameter name `type` in addition to the value:
+```
+var itemUrl = "https://crest-tq.eveonline.com/types/589/"
+var order = _crest.GetRoot().Query(r => r.Regions).Query(r => r.Items.First()).Query(r => r.MarketOrders, "type", itemUrl);
+```
+
     
 #### Explicit Collection Paging
 All ResourceCollections results can be paginated, and have the properties `PageCount` and `TotalCount`.
